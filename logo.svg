@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 160" width="150" height="160">
+  <polyline points="82,14 26,80 82,146" fill="none" stroke="#1E2E52" stroke-width="27" stroke-linejoin="miter"/>
+  <polyline points="105,43 68,80 105,117" fill="none" stroke="#1E2E52" stroke-width="17" stroke-linejoin="miter"/>
+  <polygon points="100,80 127,53 127,69 112,80 127,91 127,107" fill="#808F9E"/>
+  <polygon points="112,80 127,91 127,107 100,80" fill="#0A0A0A"/>
+</svg>
