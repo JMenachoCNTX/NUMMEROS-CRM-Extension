@@ -7,7 +7,7 @@ Panel del equipo de CONTAX sobre WhatsApp Web: respuestas rápidas, notas, etiqu
 
 ## Origen
 - Publicada en la tienda de complementos de Microsoft Edge (ID instalado `hhhomdbjhagdapmfkgajimjcnbpamlpj`).
-- El código fuente no está en GitHub. Historial de esta carpeta: v21 = copia de la instalada desde la tienda (publicada);
+- Código en GitHub: JMenachoCNTX/NUMMEROS-CRM-Extension (rama main). Historial de esta carpeta: v21 = copia de la instalada desde la tienda (publicada);
   v23 = paquete local `NUMMEROS-CRM-v23.zip` del 23/10/2026 (iCloud → TextEdit), nunca publicado (caché de tarifas, clientes
   y recepciones); v24 = v23 + mejoras de IA. La v22 (rama `v22-sobre-v21`) quedó descartada porque partía de la v21.
 - Para publicar: subir un .zip con el contenido de esta carpeta (sin `.git` ni `CLAUDE.md`) en el Partner Center de Microsoft Edge
