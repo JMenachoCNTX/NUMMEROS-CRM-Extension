@@ -125,7 +125,7 @@ async function saveSignature(sig) {
 // ---------- IA con clave central (Gemini o DeepSeek) ----------
 let aiCache = { provider: "", key: "", model: "", at: 0 };
 // Modelos de Gemini que probamos (en orden) si el guardado ya no existe
-const GEMINI_FALLBACKS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash", "gemini-1.5-flash"];
+const GEMINI_FALLBACKS = ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-flash-lite-latest"];
 async function getAiConfig() {
   if (aiCache.key && Date.now() - aiCache.at < 30 * 1000) return aiCache;
   const d = await fsFetch(`/config/app`);
@@ -143,15 +143,21 @@ async function getAiConfig() {
   aiCache = { provider, key, model, aiContext, at: Date.now() };
   return aiCache;
 }
+// Fecha, hora y saludo de Bolivia, para que la IA salude según la hora
+function horaBolivia() {
+  const ahora = new Date(), h = Number(new Intl.DateTimeFormat("es-BO", { timeZone: "America/La_Paz", hour: "numeric", hourCycle: "h23" }).format(ahora));
+  return "FECHA Y HORA ACTUAL EN BOLIVIA: " + new Intl.DateTimeFormat("es-BO", { timeZone: "America/La_Paz", dateStyle: "full", timeStyle: "short" }).format(ahora) +
+    ". Saludo que corresponde ahora: " + (h >= 5 && h < 12 ? "Buen día" : h >= 12 && h < 19 ? "Buenas tardes" : "Buenas noches") + ".";
+}
 function buildPrompt(action, text, tone, lang, context) {
   switch (action) {
     case "improve": return { system: "Eres un asistente de redacción para atención al cliente por WhatsApp. Mejora el mensaje del agente: corrige ortografía y gramática, hazlo claro, cordial y profesional, SIN cambiar la intención ni inventar datos. Usa un tono " + (tone || "cordial y profesional") + ". Responde SOLO con el mensaje mejorado.", user: `Mensaje del agente:\n"""${text}"""` };
     case "variar": return { system: "Reescribe el siguiente mensaje de atención al cliente por WhatsApp para que diga exactamente LO MISMO (misma información, mismo objetivo y mismo nivel de detalle) pero con OTRAS palabras y otro orden, para que NO parezca copiado ni una plantilla. Mantén un tono cordial y profesional, trata de 'usted'. NO inventes ni cambies datos, precios, montos, links, fechas ni nombres. Conserva intactas las variables entre llaves como {nombre}, {empresa} o {saludo} si aparecen, y también los emojis relevantes. Responde SOLO con el mensaje reescrito, sin comillas ni explicaciones.", user: `Mensaje a reescribir:\n"""${text}"""` };
-    case "suggest": return { system: "Eres un asistente para un agente de atención por WhatsApp. Propón 3 respuestas breves y profesionales que el AGENTE podría enviar. Numéralas 1, 2, 3. No inventes datos.", user: (context ? `Contexto: ${context}\n\n` : "") + `Conversación reciente:\n"""${text}"""` };
+    case "suggest": return { system: "Eres un asistente para un agente de atención por WhatsApp. Redacta UNA respuesta completa, lista para que el AGENTE la envíe, siguiendo las reglas del CONOCIMIENTO DE LA EMPRESA (voz, formato, nivel de detalle y enlaces). No inventes datos.", user: (context ? `Contexto: ${context}\n\n` : "") + `Conversación reciente:\n"""${text}"""` };
     case "summarize": return { system: "Resume esta conversación en 3-5 puntos: qué necesita el cliente, estado y próximo paso. Conciso.", user: `Conversación:\n"""${text}"""` };
     case "translate": return { system: `Traduce el mensaje al ${lang || "inglés"} con tono profesional y cordial. Responde solo con la traducción.`, user: text };
-    case "ask": return { system: "Eres un asistente general útil y experto en contabilidad e impuestos de Bolivia. Responde la pregunta de forma clara, práctica y bien organizada. Usa emojis apropiados para que se vea claro y amigable (sin exagerar). Si algo depende de normativa que pudo cambiar o no estás seguro, dilo con honestidad y sugiere verificar en la fuente oficial. No inventes datos ni cifras.", user: text };
-    case "agent": return { system: "Eres el Agente de IA de la empresa. Responde usando el CONOCIMIENTO DE LA EMPRESA como base principal, de forma personalizada, cálida y natural. VARÍA la redacción cada vez para que NO parezca una respuesta de plantilla; cada respuesta debe sonar fresca y humana. Usa emojis apropiados para que se vea claro y amigable (sin exagerar). Si la pregunta no está cubierta por el conocimiento de la empresa, responde con tu criterio y acláralo. No inventes precios ni datos que no estén en el conocimiento.", user: text };
+    case "ask": return { system: "Eres un asistente general útil y experto en contabilidad e impuestos de Bolivia. Responde la pregunta de forma clara, práctica y bien organizada. No uses emojis de caritas. Si algo depende de normativa que pudo cambiar o no estás seguro, dilo con honestidad y sugiere verificar en la fuente oficial. No inventes datos ni cifras.", user: text };
+    case "agent": return { system: "Eres el Agente de IA de la empresa. Responde usando el CONOCIMIENTO DE LA EMPRESA como base principal y sigue SIEMPRE sus reglas de voz, formato, emojis, nivel de detalle y enlaces (tienen prioridad sobre cualquier otra indicación). VARÍA la redacción cada vez para que NO parezca una respuesta de plantilla. Si la pregunta no está cubierta por el conocimiento de la empresa, responde con tu criterio y acláralo. No inventes precios ni datos que no estén en el conocimiento.", user: text };
     default: return { system: "", user: text };
   }
 }
@@ -160,11 +166,12 @@ async function callAI(msg) {
   if (!cfg.key) return { error: "El administrador aún no configuró la clave de IA (panel web → Configuración)." };
   let { system, user } = buildPrompt(msg.action, msg.text, msg.tone, msg.lang, msg.context);
   // Conocimiento de la empresa: se usa en el Agente y en las demás ayudas, pero NO en "Preguntar a la IA" (que es general)
-  if (cfg.aiContext && msg.action !== "ask" && msg.action !== "variar") system = `CONOCIMIENTO DE LA EMPRESA (úsalo como base para responder):\n${String(cfg.aiContext).slice(0, 6000)}\n\n${system}`;
+  if (cfg.aiContext && msg.action !== "ask" && msg.action !== "variar") system = `CONOCIMIENTO DE LA EMPRESA (úsalo como base para responder; sus reglas tienen prioridad):\n${String(cfg.aiContext).slice(0, 40000)}\n\n${system}`;
+  system += "\n\n" + horaBolivia();
   // Retroalimentación con las respuestas rápidas ya existentes (para el Agente y Sugerir)
   if (msg.qr) system += `\n\nRESPUESTAS RÁPIDAS DE LA EMPRESA (puedes reutilizarlas o basarte en ellas, adaptándolas al caso; no las cites como lista):\n${String(msg.qr).slice(0, 4000)}`;
   // Límite de seguridad: si el mensaje quedó muy grande, lo recortamos para no romper la petición
-  if (system.length > 11000) system = system.slice(0, 11000);
+  if (system.length > 50000) system = system.slice(0, 50000);
   // Más variedad para el Agente (que no suene igual siempre); moderado para preguntas; preciso para el resto
   const temp = (msg.action === "agent" || msg.action === "variar") ? 0.95 : (msg.action === "ask" ? 0.75 : 0.6);
   try {
@@ -175,7 +182,7 @@ async function callAI(msg) {
       for (const model of dsModels) {
         const res = await fetch("https://api.deepseek.com/chat/completions", {
           method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key.trim() },
-          body: JSON.stringify({ model, messages: [{ role: "system", content: system }, { role: "user", content: user }], temperature: temp, max_tokens: 800 })
+          body: JSON.stringify({ model, messages: [{ role: "system", content: system }, { role: "user", content: user }], temperature: temp, max_tokens: 4096 })
         });
         if (res.ok) { const data = await res.json(); if (model !== cfg.model) aiCache.model = model; return { result: (data?.choices?.[0]?.message?.content || "").trim() || "(sin respuesta)" }; }
         let d = ""; try { const j = await res.json(); d = (j && j.error && (j.error.message || j.error.code)) || ""; } catch (e) { try { d = (await res.text()).slice(0, 200); } catch (_) {} }
@@ -195,7 +202,7 @@ async function callAI(msg) {
     // y si ya no existe (404) caemos a otros modelos válidos.
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     const tryModels = [cfg.model, ...GEMINI_FALLBACKS].filter((m, i, a) => m && a.indexOf(m) === i);
-    const body = JSON.stringify({ system_instruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { temperature: temp, maxOutputTokens: 800 } });
+    const body = JSON.stringify({ system_instruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { temperature: temp, maxOutputTokens: 4096 } });
     let lastErr = "";
     for (const model of tryModels) {
       let moveOn = false;

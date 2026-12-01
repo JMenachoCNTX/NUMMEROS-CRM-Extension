@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NUMMEROS by CONTAX — CRM para WhatsApp Web",
-  "version": "23",
+  "version": "24",
   "description": "CONTAX CRM: panel de equipo sobre WhatsApp Web con respuestas rápidas, notas, etiquetas, IA y firmas. Tú siempre envías manualmente.",
   "permissions": ["storage", "clipboardWrite"],
   "host_permissions": [
