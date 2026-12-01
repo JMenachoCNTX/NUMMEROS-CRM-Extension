@@ -255,12 +255,15 @@ async function syncSheet(action, item) {
   } catch (e) { /* silencioso */ }
 }
 // Tarifas y servicios (se administran en el Panel → Tarifas). Solo lectura desde el CRM.
-async function tarList() {
+async function tarList(force) {
+  const TKEY = "cacheTar", TTL = 6 * 3600 * 1000; // 6 horas
+  if (!force) { const c = await cacheGet(TKEY, TTL); if (c) return { items: c, cached: true }; }
   const d = await fsFetch(`/tarifas?pageSize=300`);
   const items = (d && d.documents ? d.documents : [])
     .map(doc => ({ id: idFromName(doc.name), ...decFields(doc.fields) }))
     .filter(t => t.activo !== false);
   items.sort((a, b) => String(a.categoria || "").localeCompare(String(b.categoria || "")) || String(a.nombre || "").localeCompare(String(b.nombre || "")));
+  cacheSet(TKEY, items);
   return { items };
 }
 // Lee un comprobante de pago (imagen) con Gemini Vision y extrae los datos.
@@ -336,20 +339,31 @@ async function fsListAll(path) {
   } while (token && guard < 40);
   return out;
 }
+// Caché persistente en el navegador para no releer Firestore en cada recarga.
+async function cacheGet(key, ttlMs) {
+  try { const o = await chrome.storage.local.get(key); const e = o[key]; if (e && e.at && (Date.now() - e.at < ttlMs)) return e.items; } catch (e) {}
+  return null;
+}
+async function cacheSet(key, items) { try { await chrome.storage.local.set({ [key]: { at: Date.now(), items } }); } catch (e) {} }
+
 // Clientes: primero la Base de Datos migrada (bdclientes); si no hay, la antigua (clientes).
-async function cliList() {
+async function cliList(force) {
+  const CKEY = "cacheCli", TTL = 12 * 3600 * 1000; // 12 horas
+  if (!force) { const c = await cacheGet(CKEY, TTL); if (c && c.length) return { items: c, cached: true }; }
   let docs = await fsListAll(`/bdclientes`);
   docs = docs.filter(x => idFromName(x.name) !== "_meta");
+  let items;
   if (docs.length) {
-    const items = docs.map(doc => {
+    items = docs.map(doc => {
       const raw = decFields(doc.fields); const o = { _docid: idFromName(doc.name), _bd: true };
       for (const h in raw) { const k = bdHeaderToCli(h); if (k && (o[k] == null || o[k] === "")) { o[k] = raw[h]; if (k === "estadoUsuario") o._estadoField = h; } }
       return o;
     });
-    return { items };
+  } else {
+    const d = await fsFetch(`/clientes?pageSize=2000`);
+    items = (d && d.documents ? d.documents : []).map(doc => ({ id: idFromName(doc.name), ...decFields(doc.fields) }));
   }
-  const d = await fsFetch(`/clientes?pageSize=2000`);
-  const items = (d && d.documents ? d.documents : []).map(doc => ({ id: idFromName(doc.name), ...decFields(doc.fields) }));
+  if (items.length) cacheSet(CKEY, items);
   return { items };
 }
 // Cambiar SOLO el estado del cliente desde el CRM (no toca ningún otro campo).
@@ -357,16 +371,21 @@ async function cliSetEstado(m) {
   if (m.bd && m.docid && m.estadoField) {
     const mask = "updateMask.fieldPaths=" + encodeURIComponent(m.estadoField);
     await fsFetch(`/bdclientes/${m.docid}?${mask}`, { method: "PATCH", body: JSON.stringify({ fields: encFields({ [m.estadoField]: m.estado || "" }) }) });
+    try { await chrome.storage.local.remove("cacheCli"); } catch (e) {}
     return { ok: true };
   }
   if (!m.id) return { error: "Cliente sin ID." };
   await fsFetch(`/clientes/${m.id}?updateMask.fieldPaths=estadoUsuario`, { method: "PATCH", body: JSON.stringify({ fields: encFields({ estadoUsuario: m.estado || "" }) }) });
+  try { await chrome.storage.local.remove("cacheCli"); } catch (e) {}
   return { ok: true };
 }
 // Recepciones (pagos). Lectura para avisos; creación para registrar un pago desde el chat.
-async function recepList() {
+async function recepList(force) {
+  const RKEY = "cacheRecep", TTL = 30 * 60 * 1000; // 30 min
+  if (!force) { const c = await cacheGet(RKEY, TTL); if (c) return { items: c, cached: true }; }
   const d = await fsFetch(`/recepciones?pageSize=300`);
   const items = (d && d.documents ? d.documents : []).map(doc => ({ id: idFromName(doc.name), ...decFields(doc.fields) }));
+  cacheSet(RKEY, items);
   return { items };
 }
 async function recepAdd(m) {
@@ -385,12 +404,13 @@ async function recepAdd(m) {
       const d = await fsFetch(`/config/app`); const cfg = d ? decFields(d.fields) : {};
       const url = (cfg.recibosUrl || "").trim();
       if (url) {
-        const payload = { action: "recibo", to: rec.clienteCorreo, nombre: rec.clienteNombre || "", servicio: rec.servicioNombre || "", detalle: rec.detalle || "", nota: rec.nota || "", importe: rec.importe, metodo: rec.metodoPago || "", fecha: rec.fechaTexto || "", reciboNro: rec.reciboNro || "", empresa: (cfg.company || "CONTAX") };
+        const payload = { action: "recibo", to: rec.clienteCorreo, nombre: rec.clienteNombre || "", servicio: rec.servicioNombre || "", detalleServicio: rec.detalle || "", nota: rec.nota || "", importe: rec.importe, formaPago: rec.metodoPago || "", fecha: rec.fechaTexto || "", fechaPago: rec.fechaPago || "", reciboNro: rec.reciboNro || "", compBanco: rec.compBanco || "", compNroOperacion: rec.compNroOperacion || "", compDepositante: rec.compDepositante || "", empresa: (cfg.company || "CONTAX") };
         await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
         mailed = true;
       }
     } catch (e) { /* silencioso */ }
   }
+  try { await chrome.storage.local.remove("cacheRecep"); } catch (e) {}
   return { ok: true, mailed };
 }
 async function chatGet(m) {
@@ -487,11 +507,11 @@ async function handle(msg) {
     case "qrList": return qrList();
     case "qrSave": return qrSave(msg);
     case "qrDel": return qrDel(msg);
-    case "tarList": return tarList();
-    case "cliList": return cliList();
+    case "tarList": return tarList(msg.force);
+    case "cliList": return cliList(msg.force);
     case "cliSetEstado": return cliSetEstado(msg);
     case "ocrComprobante": return ocrComprobante(msg);
-    case "recepList": return recepList();
+    case "recepList": return recepList(msg.force);
     case "recepAdd": return recepAdd(msg);
     case "chatGet": return chatGet(msg);
     case "chatSave": return chatSave(msg);

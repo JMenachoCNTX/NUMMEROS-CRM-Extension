@@ -1,28 +1,9 @@
 {
-  "action": {
-    "default_icon": {
-      "128": "icons/icon128.png",
-      "16": "icons/icon16.png",
-      "32": "icons/icon32.png",
-      "48": "icons/icon48.png"
-    },
-    "default_title": "NUMMEROS by CONTAX — abre WhatsApp Web para usarlo"
-  },
-  "background": {
-    "service_worker": "background.js"
-  },
-  "content_scripts": [
-    {
-      "js": [
-        "content.js"
-      ],
-      "matches": [
-        "https://web.whatsapp.com/*"
-      ],
-      "run_at": "document_idle"
-    }
-  ],
+  "manifest_version": 3,
+  "name": "NUMMEROS by CONTAX — CRM para WhatsApp Web",
+  "version": "23",
   "description": "CONTAX CRM: panel de equipo sobre WhatsApp Web con respuestas rápidas, notas, etiquetas, IA y firmas. Tú siempre envías manualmente.",
+  "permissions": ["storage", "clipboardWrite"],
   "host_permissions": [
     "https://web.whatsapp.com/*",
     "https://generativelanguage.googleapis.com/*",
@@ -33,18 +14,14 @@
     "https://script.google.com/*",
     "https://script.googleusercontent.com/*"
   ],
-  "icons": {
-    "128": "icons/icon128.png",
-    "16": "icons/icon16.png",
-    "32": "icons/icon32.png",
-    "48": "icons/icon48.png"
-  },
-  "manifest_version": 3,
-  "name": "NUMMEROS by CONTAX — CRM para WhatsApp Web",
-  "options_page": "options.html",
-  "permissions": [
-    "storage",
-    "clipboardWrite"
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://web.whatsapp.com/*"], "js": ["content.js"], "run_at": "document_idle" }
   ],
-  "version": "21"
+  "options_page": "options.html",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_title": "NUMMEROS by CONTAX — abre WhatsApp Web para usarlo",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  }
 }

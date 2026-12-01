@@ -9,7 +9,7 @@
 (() => {
   if (window.__contaxLoaded) return;
   window.__contaxLoaded = true;
-  const CX_VERSION = "21";
+  const CX_VERSION = "23";
   const CX_SUN = '<svg class="cxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12H5M19 12h2.5M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>';
   const CX_MOON = '<svg class="cxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 7 7 0 1 0 20 14.5Z"/></svg>';
   const NMARK = "data:image/png;base64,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";
@@ -161,9 +161,9 @@
   async function qrAll() { const r = await bg({ type: 'qrList' }); if (r && r.items) { state.qrCache = r.items; return r.items; } if (r && r.error) toast(r.error); return state.qrCache || []; }
   async function qrSaveItem(it) { const m = { type: 'qrSave', id: it.id, title: it.title, text: it.text, category: it.category, description: it.description || '', nro: it.nro || '' }; if (typeof it.image === 'string') m.image = it.image; return bg(m); }
   async function qrDelItem(q) { return bg({ type: 'qrDel', id: q.id, title: q.title, category: q.category, nro: q.nro }); }
-  async function tarAll() { const r = await bg({ type: 'tarList' }); if (r && r.items) { state.tarCache = r.items; return r.items; } if (r && r.error) toast(r.error); return state.tarCache || []; }
-  async function cliAll(force) { if (!force && state.cliLoaded) return state.cliCache; const r = await bg({ type: 'cliList' }); if (r && r.items) { state.cliCache = r.items; state.cliLoaded = true; return r.items; } if (r && r.error && force) toast(r.error); return state.cliCache || []; }
-  async function recepAll(force) { if (!force && state.recepLoaded) return state.recepCache; const r = await bg({ type: 'recepList' }); if (r && r.items) { state.recepCache = r.items; state.recepLoaded = true; return r.items; } return state.recepCache || []; }
+  async function tarAll(force) { const r = await bg({ type: 'tarList', force: !!force }); if (r && r.items) { state.tarCache = r.items; return r.items; } if (r && r.error) toast(r.error); return state.tarCache || []; }
+  async function cliAll(force) { if (!force && state.cliLoaded) return state.cliCache; const r = await bg({ type: 'cliList', force: !!force }); if (r && r.items) { state.cliCache = r.items; state.cliLoaded = true; return r.items; } if (r && r.error && force) toast(r.error); return state.cliCache || []; }
+  async function recepAll(force) { if (!force && state.recepLoaded) return state.recepCache; const r = await bg({ type: 'recepList', force: !!force }); if (r && r.items) { state.recepCache = r.items; state.recepLoaded = true; return r.items; } return state.recepCache || []; }
   async function chatLoad(title) { if (!title) return { notes: '', labels: [], status: '', assignedTo: '', assignedToName: '', tipo: '', _exists: false }; const r = await bg({ type: 'chatGet', title }); const d = (r && r.data) || {}; const exists = !!(d.title || d.status || d.notes || (d.labels && d.labels.length) || d.assignedTo || d.tipo); return { notes: d.notes || '', labels: d.labels || [], status: d.status || '', assignedTo: d.assignedTo || '', assignedToName: d.assignedToName || '', tipo: d.tipo || '', _exists: exists }; }
   async function chatSaveField(title, patch) { if (!title) return; return bg({ type: 'chatSave', title, patch }); }
 
@@ -428,7 +428,6 @@
         </div>
         <div class="cx-acc" data-acc="qr"><div class="cx-acch"><svg class="cxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg> Respuestas rápidas <span class="cx-accarrow"></span></div><div class="cx-accb" id="cx-acc-qr"></div></div>
         <div class="cx-acc" data-acc="tar"><div class="cx-acch"><svg class="cxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.3"/></svg> Tarifas y precios <span class="cx-accarrow"></span></div><div class="cx-accb" id="cx-acc-tar"></div></div>
-        <div class="cx-acc" data-acc="comp"><div class="cx-acch"><svg class="cxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M5 18l5-5 4 3 2-2 4 4"/></svg> Leer comprobante de pago <span class="cx-accarrow"></span></div><div class="cx-accb"><div id="cx-comp"></div></div></div>
         <div class="cx-acc" data-acc="ai"><div class="cx-acch"><svg class="cxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="10" rx="2.5"/><path d="M12 4v4M9 13h.01M15 13h.01M3 12v2M21 12v2"/></svg> Asistente de IA <span class="cx-accarrow"></span></div><div class="cx-accb" id="cx-acc-ai"></div></div>
         <div class="cx-acc" data-acc="rem"><div class="cx-acch"><svg class="cxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 1.5M5 4 3 6M19 4l2 2"/></svg> Recordatorio <span class="cx-accarrow"></span></div><div class="cx-accb" id="cx-acc-rem"></div></div>
       </div>
@@ -484,7 +483,6 @@
     acc.classList.toggle('open');
     if (!wasOpen && acc.dataset.acc === 'rem') loadReminders();
     if (!wasOpen && acc.dataset.acc === 'tar') renderTarifas();
-    if (!wasOpen && acc.dataset.acc === 'comp') renderComprobante();
   });
   // Botón "ir arriba"
   const totop = $('#cx-totop'), body0 = $('#cx-body');
@@ -703,7 +701,7 @@
     if (!state.team) return;
     const box = $('#cx-tarlist'); if (!box) return;
     if (force || !state.tarCache.length) box.innerHTML = '<div class="cx-empty">Cargando tarifas…</div>';
-    await tarAll();
+    await tarAll(force);
     paintTarifas();
   }
   function paintTarifas() {
@@ -945,6 +943,16 @@
       <input class="cx-input" id="cx-pg-correo" value="${esc(correo)}" placeholder="correo@cliente.com">
       <label class="cx-h">Nota (opcional)</label>
       <input class="cx-input" id="cx-pg-nota" placeholder="Referencia / detalle">
+      <div style="border:1px dashed var(--cx-line);border-radius:8px;padding:9px;margin:4px 0 8px">
+        <div style="font-size:12px;font-weight:600;margin-bottom:6px">Comprobante de pago (opcional)</div>
+        <div class="cx-row"><button class="cx-btn sec" id="cx-pg-foto" type="button" style="flex:1"><svg class="cxi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Tomar / subir foto</button></div>
+        <input type="file" id="cx-pg-file" accept="image/*" capture="environment" style="display:none">
+        <img id="cx-pg-prev" style="display:none;max-width:100%;border:1px solid var(--cx-line);border-radius:6px;margin-top:7px">
+        <button class="cx-btn" id="cx-pg-leer" type="button" style="width:100%;margin-top:7px;display:none">Leer comprobante con IA</button>
+        <div id="cx-pg-compout" style="margin-top:6px"></div>
+        <div class="cx-row" style="margin-top:6px"><div style="flex:1"><label class="cx-h">Banco</label><input class="cx-input" id="cx-pg-banco" placeholder="—"></div><div style="flex:1"><label class="cx-h">N° operación</label><input class="cx-input" id="cx-pg-oper" placeholder="—"></div></div>
+        <label class="cx-h">Depositante</label><input class="cx-input" id="cx-pg-depo" placeholder="—">
+      </div>
       <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin:2px 0 10px"><input type="checkbox" id="cx-pg-enviar" checked style="width:auto"> Enviar recibo en PDF al correo</label>
       <div class="mrow"><button class="cx-btn sec" id="cx-pg-cancel">Cancelar</button><button class="cx-btn" id="cx-pg-save">Registrar</button></div>
       <div class="cx-out" id="cx-pg-msg" style="display:none;margin-top:8px"></div>
@@ -958,6 +966,30 @@
     bgd.querySelector('#cx-pg-serv').onchange = (e) => {
       const t = (state.tarCache || []).find(x => x.id === e.target.value);
       if (t && t.precio != null && t.precio !== '') bgd.querySelector('#cx-pg-imp').value = t.precio;
+    };
+    // --- Comprobante: foto + lectura con IA ---
+    let pgCompImg = '';
+    const prev = bgd.querySelector('#cx-pg-prev'), leerBtn = bgd.querySelector('#cx-pg-leer');
+    bgd.querySelector('#cx-pg-foto').onclick = () => bgd.querySelector('#cx-pg-file').click();
+    bgd.querySelector('#cx-pg-file').onchange = () => {
+      const f = bgd.querySelector('#cx-pg-file').files[0]; if (!f) return;
+      cxCompressImg(f, (data) => { pgCompImg = data; prev.src = data; prev.style.display = ''; leerBtn.style.display = ''; });
+    };
+    leerBtn.onclick = async () => {
+      if (!pgCompImg) return;
+      const out = bgd.querySelector('#cx-pg-compout'); out.innerHTML = '<div style="font-size:12px;color:var(--cx-muted)"><span class="cx-spin"></span> Leyendo…</div>';
+      leerBtn.disabled = true;
+      const r = await bg({ type: 'ocrComprobante', image: pgCompImg });
+      leerBtn.disabled = false;
+      if (!r || r.error) { out.innerHTML = `<div style="font-size:12px;color:var(--cx-danger)">${esc((r && r.error) || 'No se pudo leer.')}</div>`; return; }
+      const d = r.data || {};
+      if (d.importe && !bgd.querySelector('#cx-pg-imp').value) bgd.querySelector('#cx-pg-imp').value = String(d.importe).replace(/[^\d.]/g, '');
+      if (d.banco) bgd.querySelector('#cx-pg-banco').value = d.banco;
+      if (d.nroOperacion) bgd.querySelector('#cx-pg-oper').value = d.nroOperacion;
+      if (d.depositante) bgd.querySelector('#cx-pg-depo').value = d.depositante;
+      const dest = (d.destino || '') + ' ' + (d.cuentaDestino || '');
+      const okDest = /contax|milthagor|69021969|550276028/i.test(dest);
+      out.innerHTML = `<div style="font-size:12px;font-weight:700;color:${okDest ? 'var(--cx-green)' : 'var(--cx-danger)'}">${okDest ? '✓ El destino parece ser CONTAX' : '⚠ Verifica el DESTINO (no se detecta CONTAX)'}</div>${d.destino ? `<div style="font-size:11px;color:var(--cx-muted)">Destino: ${esc(d.destino)}</div>` : ''}`;
     };
     bgd.querySelector('#cx-pg-save').onclick = async () => {
       const msg = bgd.querySelector('#cx-pg-msg');
@@ -981,7 +1013,12 @@
         tipo: t ? (t.tipo || '') : '',
         importe: imp,
         metodoPago: bgd.querySelector('#cx-pg-met').value,
+        tipoPago: bgd.querySelector('#cx-pg-met').value,
         nota: bgd.querySelector('#cx-pg-nota').value.trim(),
+        compBanco: bgd.querySelector('#cx-pg-banco').value.trim(),
+        compNroOperacion: bgd.querySelector('#cx-pg-oper').value.trim(),
+        compDepositante: bgd.querySelector('#cx-pg-depo').value.trim(),
+        fechaPago: now.getFullYear() + '-' + mm + '-' + dd,
         reciboNro: 'CTX-' + yy + mm + dd + '-' + Math.floor(1000 + Math.random() * 9000)
       };
       const enviar = bgd.querySelector('#cx-pg-enviar').checked;
